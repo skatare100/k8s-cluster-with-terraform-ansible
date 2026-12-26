@@ -1,0 +1,5 @@
+namespace = "default"
+replicas  = 2
+image     = "nginx:1.27.5-alpine"
+# Optional: set a local kubeconfig path.
+# kubeconfig_path = "/path/to/kubeconfig"

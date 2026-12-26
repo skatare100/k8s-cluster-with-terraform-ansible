@@ -1,27 +1,34 @@
-# k8s-cluster-with-terraform-ansible
-Kubernetes Cluster Deployment with Terraform &amp; Ansible
-nano README.md
-code README.md
-#  Kubernetes Cluster Deployment with Terraform & Ansible  
+# Kubernetes application deployment with Terraform and Ansible
 
-This project demonstrates how to automate the provisioning of a Kubernetes cluster on AWS using **Terraform** for infrastructure as code (IaC) and **Ansible** for configuration management. The setup includes an AWS VPC, an EKS cluster, and EC2 instances as worker nodes.
+This repository demonstrates two alternative ways to deploy a small NGINX application to an existing Kubernetes cluster. It does not create an AWS VPC, EKS cluster, or worker nodes.
 
-##  Tech Stack  
-- **Terraform**  – Automates AWS infrastructure provisioning  
-- **Ansible**  – Configures and manages Kubernetes nodes  
-- **Kubernetes (EKS)**  – Orchestrates containerized applications  
-- **AWS**  – Cloud provider for deployment  
-- **Jenkins & Groovy**  – Automates deployment  
+## Included
+- Terraform configuration for a Deployment and ClusterIP Service.
+- An Ansible playbook that applies equivalent Kubernetes resources.
+- Example variables and GitHub Actions validation.
 
-##  Features  
-✅ Fully automated Kubernetes cluster setup  
-✅ Uses Terraform modules for better maintainability  
-✅ Ansible for configuration management  
-✅ Scalable & production-ready infrastructure  
+Use one deployment tool per environment. Do not manage the same Kubernetes objects with Terraform and Ansible at the same time.
 
-##  How to Use  
-1. **Clone this repository**  
-   ```bash
-   git clone https://github.com/YOUR_GITHUB_USERNAME/k8s-cluster-with-terraform-ansible.git
-   cd k8s-cluster-with-terraform-ansible
+## Prerequisites
+- An existing Kubernetes cluster and working kubectl context.
+- Terraform 1.5 or later for the Terraform path.
+- Python, Ansible, and the kubernetes.core collection for the Ansible path.
+- Kubernetes API credentials available through kubeconfig.
 
+## Terraform deployment
+From the terraform directory, copy terraform.tfvars.example to terraform.tfvars, then run terraform init, terraform fmt -check, terraform validate, terraform plan, and terraform apply. The provider uses kubeconfig_path when set; otherwise it uses normal kubeconfig discovery.
+
+Run terraform destroy from the same directory to remove the resources managed by Terraform.
+
+## Ansible deployment (alternative)
+From the repository root, install the collection with ansible-galaxy collection install -r ansible/requirements.yml, then run ansible-playbook -i localhost, ansible/deploy-k8s.yml.
+
+The playbook uses the current Kubernetes context and manages the same object names as Terraform. Do not run both approaches against the same namespace.
+
+## Security and state
+Terraform state can contain infrastructure metadata and sensitive values. State files, plans, and local provider working directories are excluded from Git. Keep shared state in a protected remote backend and provide backend credentials outside source control. The repository does not prescribe a backend because the target cluster and storage account are environment-specific.
+
+Removing a state file from the latest commit does not remove earlier Git history. Review history and rotate credentials that may have been exposed.
+
+## Validation
+GitHub Actions checks Terraform formatting and validation and checks Ansible syntax. These checks do not connect to a live cluster or prove that a deployment will succeed in your environment.
