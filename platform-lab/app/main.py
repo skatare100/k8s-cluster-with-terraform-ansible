@@ -7,7 +7,12 @@ REQUESTS = Counter("http_requests_total", "Total HTTP requests", ["path"])
 @app.middleware("http")
 async def count_requests(request, call_next):
     response = await call_next(request)
-    REQUESTS.labels(path=request.url.path).inc()
+    # Label by the matched route template (e.g. "/healthz"), never the raw
+    # URL path: arbitrary 404 paths would otherwise create unbounded
+    # Prometheus label cardinality. Unmatched requests share one label.
+    route = request.scope.get("route")
+    path_label = getattr(route, "path", None) or "unmatched"
+    REQUESTS.labels(path=path_label).inc()
     return response
 
 @app.get("/")
