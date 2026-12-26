@@ -1,0 +1,41 @@
+name: AWS Terraform Network Foundation
+
+on:
+  pull_request:
+    paths:
+      - "aws-terraform-foundation/**"
+      - ".github/workflows/aws-network-foundation.yml"
+  push:
+    branches: [main]
+    paths:
+      - "aws-terraform-foundation/**"
+      - ".github/workflows/aws-network-foundation.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  terraform:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: aws-terraform-foundation/examples/dev
+    steps:
+      - uses: actions/checkout@v4
+      - uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: "1.9.8"
+      - name: Check formatting
+        run: terraform fmt -check -recursive ../..
+        working-directory: .
+      - name: Initialize without backend
+        run: terraform init -backend=false
+      - name: Validate configuration
+        run: terraform validate
+      - name: Scan Terraform configuration
+        uses: aquasecurity/trivy-action@v0.36.0
+        with:
+          scan-type: config
+          scan-ref: aws-terraform-foundation
+          exit-code: "1"
+          severity: HIGH,CRITICAL
