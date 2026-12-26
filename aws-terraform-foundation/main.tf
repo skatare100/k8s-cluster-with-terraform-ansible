@@ -16,19 +16,19 @@ resource "aws_subnet" "public" {
   vpc_id                  = aws_vpc.this.id
   cidr_block              = each.value
   availability_zone       = var.availability_zones[tonumber(each.key)]
-  map_public_ip_on_launch = true
-  tags                    = merge(var.tags, {
+  map_public_ip_on_launch = false
+  tags = merge(var.tags, {
     Name = "${var.name}-public-${each.key}"
     Tier = "public"
   })
 }
 
 resource "aws_subnet" "private" {
-  for_each           = { for index, cidr in var.private_subnet_cidrs : tostring(index) => cidr }
-  vpc_id             = aws_vpc.this.id
-  cidr_block         = each.value
-  availability_zone  = var.availability_zones[tonumber(each.key)]
-  tags               = merge(var.tags, {
+  for_each          = { for index, cidr in var.private_subnet_cidrs : tostring(index) => cidr }
+  vpc_id            = aws_vpc.this.id
+  cidr_block        = each.value
+  availability_zone = var.availability_zones[tonumber(each.key)]
+  tags = merge(var.tags, {
     Name = "${var.name}-private-${each.key}"
     Tier = "private"
   })
@@ -43,7 +43,7 @@ resource "aws_route_table" "public" {
     gateway_id = aws_internet_gateway.this[0].id
   }
 
-  tags   = merge(var.tags, { Name = "${var.name}-public" })
+  tags = merge(var.tags, { Name = "${var.name}-public" })
 }
 
 resource "aws_route_table_association" "public" {
@@ -78,7 +78,7 @@ resource "aws_route_table" "private" {
     }
   }
 
-  tags   = merge(var.tags, { Name = "${var.name}-private" })
+  tags = merge(var.tags, { Name = "${var.name}-private" })
 }
 
 resource "aws_route_table_association" "private" {
