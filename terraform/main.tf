@@ -1,26 +1,29 @@
 terraform {
+  required_version = ">= 1.5.0"
+
   required_providers {
     kubernetes = {
       source  = "hashicorp/kubernetes"
-      version = "~> 2.0"
+      version = "~> 2.36"
     }
   }
 }
 
 provider "kubernetes" {
-  config_path = "~/.kube/config"
+  config_path = var.kubeconfig_path
 }
 
 resource "kubernetes_deployment" "nginx" {
   metadata {
-    name = "nginx-deployment"
+    name      = "nginx"
+    namespace = var.namespace
     labels = {
       app = "nginx"
     }
   }
 
   spec {
-    replicas = 2
+    replicas = var.replicas
 
     selector {
       match_labels = {
@@ -37,10 +40,42 @@ resource "kubernetes_deployment" "nginx" {
 
       spec {
         container {
-          image = "nginx:latest"
-          name  = "nginx"
+          name              = "nginx"
+          image             = var.image
+          image_pull_policy = "IfNotPresent"
+
           port {
             container_port = 80
+            name           = "http"
+          }
+
+          resources {
+            requests = {
+              cpu    = "50m"
+              memory = "64Mi"
+            }
+            limits = {
+              cpu    = "500m"
+              memory = "256Mi"
+            }
+          }
+
+          readiness_probe {
+            http_get {
+              path = "/"
+              port = 80
+            }
+            initial_delay_seconds = 5
+            period_seconds        = 10
+          }
+
+          liveness_probe {
+            http_get {
+              path = "/"
+              port = 80
+            }
+            initial_delay_seconds = 15
+            period_seconds        = 20
           }
         }
       }
@@ -48,9 +83,13 @@ resource "kubernetes_deployment" "nginx" {
   }
 }
 
-resource "kubernetes_service" "nginx_service" {
+resource "kubernetes_service" "nginx" {
   metadata {
-    name = "nginx-service"
+    name      = "nginx"
+    namespace = var.namespace
+    labels = {
+      app = "nginx"
+    }
   }
 
   spec {
@@ -59,10 +98,11 @@ resource "kubernetes_service" "nginx_service" {
     }
 
     port {
+      name        = "http"
       port        = 80
       target_port = 80
     }
 
-    type = "NodePort"
+    type = "ClusterIP"
   }
 }

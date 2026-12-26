@@ -1,44 +1,55 @@
-- name: Deploy an App on Kubernetes
+---
+- name: Deploy NGINX to the current Kubernetes context
   hosts: localhost
+  connection: local
+  gather_facts: false
+  vars:
+    app_namespace: default
+    app_replicas: 2
+    app_image: nginx:1.27.5-alpine
   tasks:
-    - name: Create a Deployment
+    - name: Apply the NGINX Deployment
       kubernetes.core.k8s:
         state: present
         definition:
           apiVersion: apps/v1
           kind: Deployment
           metadata:
-            name: my-app
-            namespace: default
+            name: nginx
+            namespace: "{{ app_namespace }}"
+            labels: { app: nginx }
           spec:
-            replicas: 2
+            replicas: "{{ app_replicas }}"
             selector:
-              matchLabels:
-                app: my-app
+              matchLabels: { app: nginx }
             template:
               metadata:
-                labels:
-                  app: my-app
+                labels: { app: nginx }
               spec:
                 containers:
-                  - name: my-app
-                    image: nginx:latest
+                  - name: nginx
+                    image: "{{ app_image }}"
                     ports:
-                      - containerPort: 80
-    - name: Expose the App as a Service
+                      - name: http
+                        containerPort: 80
+                    readinessProbe:
+                      httpGet: { path: /, port: 80 }
+                    livenessProbe:
+                      httpGet: { path: /, port: 80 }
+    - name: Apply the NGINX ClusterIP Service
       kubernetes.core.k8s:
         state: present
         definition:
           apiVersion: v1
           kind: Service
           metadata:
-            name: my-app
-            namespace: default
+            name: nginx
+            namespace: "{{ app_namespace }}"
+            labels: { app: nginx }
           spec:
-            selector:
-              app: my-app
+            type: ClusterIP
+            selector: { app: nginx }
             ports:
-              - protocol: TCP
+              - name: http
                 port: 80
                 targetPort: 80
-            type: NodePort
