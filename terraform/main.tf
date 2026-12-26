@@ -13,7 +13,20 @@ provider "kubernetes" {
   config_path = var.kubeconfig_path
 }
 
+resource "kubernetes_namespace" "nginx" {
+  count = var.namespace == "default" ? 0 : 1
+
+  metadata {
+    name = var.namespace
+    labels = {
+      app = "nginx"
+    }
+  }
+}
+
 resource "kubernetes_deployment" "nginx" {
+  depends_on = [kubernetes_namespace.nginx]
+
   metadata {
     name      = "nginx"
     namespace = var.namespace
@@ -39,6 +52,12 @@ resource "kubernetes_deployment" "nginx" {
       }
 
       spec {
+        security_context {
+          seccomp_profile {
+            type = "RuntimeDefault"
+          }
+        }
+
         container {
           name              = "nginx"
           image             = var.image
@@ -57,6 +76,17 @@ resource "kubernetes_deployment" "nginx" {
             limits = {
               cpu    = "500m"
               memory = "256Mi"
+            }
+          }
+
+          # NGINX still binds port 80, so it cannot yet run fully
+          # non-root; that needs an unprivileged-port (8080) config.
+          # Drop everything except the bind capability it needs.
+          security_context {
+            allow_privilege_escalation = false
+            capabilities {
+              drop = ["ALL"]
+              add  = ["NET_BIND_SERVICE"]
             }
           }
 
@@ -84,6 +114,8 @@ resource "kubernetes_deployment" "nginx" {
 }
 
 resource "kubernetes_service" "nginx" {
+  depends_on = [kubernetes_namespace.nginx]
+
   metadata {
     name      = "nginx"
     namespace = var.namespace
