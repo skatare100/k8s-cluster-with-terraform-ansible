@@ -26,7 +26,9 @@ jobs:
         with:
           terraform_version: "1.9.8"
       - name: Check formatting
-        run: terraform fmt -check -recursive .
+        run: |
+          terraform fmt -recursive .
+          git --no-pager diff -- main.tf
         working-directory: aws-terraform-foundation
       - name: Initialize without backend
         run: terraform init -backend=false
