@@ -8,7 +8,7 @@ variable "kubeconfig_path" {
 variable "namespace" {
   description = "Namespace in which the application is deployed."
   type        = string
-  default     = "default"
+  default     = "nginx-demo"
 }
 
 variable "replicas" {

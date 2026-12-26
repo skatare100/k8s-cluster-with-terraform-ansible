@@ -1,8 +1,13 @@
 # Kubernetes application deployment with Terraform and Ansible
 
-This repository demonstrates two alternative ways to deploy a small NGINX application to an existing Kubernetes cluster. It does not create an AWS VPC, EKS cluster, or worker nodes.
+This repository contains three related DevOps labs. Start with the headline projects:
 
-## Included
+- **[`platform-lab/`](platform-lab/)** — a production-style Kubernetes platform lab: a FastAPI service delivered as a non-root container, deployed with Kubernetes manifests and Argo CD GitOps, with health/readiness probes, Prometheus metrics, a k6 load test, and CI tests plus Trivy/Gitleaks scanning. Note: the Deployment references `ghcr.io/skatare100/platform-lab-api:latest`; that image still needs to be built and published (ideally with an immutable tag) before the manifests can pull it.
+- **[`aws-terraform-foundation/`](aws-terraform-foundation/)** — a reusable Terraform module for a tagged AWS VPC with public/private subnets, an Internet Gateway, separate route tables, and an optional (off by default, for cost) single NAT Gateway.
+
+The root project demonstrates two alternative ways to deploy a small NGINX application to an existing Kubernetes cluster. It does not create an EKS cluster or worker nodes.
+
+## Included (root NGINX deployment)
 - Terraform configuration for a Deployment and ClusterIP Service.
 - An Ansible playbook that applies equivalent Kubernetes resources.
 - Example variables and GitHub Actions validation.
