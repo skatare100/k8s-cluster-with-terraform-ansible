@@ -5,7 +5,7 @@ A reusable Terraform module that provisions a tagged AWS VPC with public and pri
 ## Architecture
 
 - One VPC with DNS support and hostnames enabled.
-- Public subnets mapped to the supplied Availability Zones, with an Internet Gateway and default route.
+- Public subnets mapped to the supplied Availability Zones, with an Internet Gateway and default route. Automatic public IPv4 assignment is disabled; assign public addresses explicitly to workloads that require them.
 - Private subnets with a separate route table.
 - Optional single NAT Gateway for private-subnet outbound access. NAT is **disabled by default** because it has ongoing hourly and data-processing charges.
 - Outputs for VPC, subnet, and optional NAT Gateway IDs.
